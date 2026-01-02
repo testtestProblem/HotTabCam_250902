@@ -62,18 +62,29 @@
                 <SplitView.Pane>
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="17*"/>
-                            <RowDefinition Height="82*"/>
+                            <RowDefinition Height="8*"/>
+                            <RowDefinition Height="10*"/>
+                            <RowDefinition Height="10*"/>
+                            <RowDefinition Height="10*"/>
+                            <RowDefinition Height="10*"/>
+                            <RowDefinition Height="50*"/>
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="PhotoText" Text="Photo Format:" Margin="10,59,220,742" Foreground="Gray" Grid.Row="1"/>
-                        <ComboBox x:Name="FormatComboBox" Width="135" Background="Gray" Height="51" Margin="10,78,0,0" SelectionChanged="FormatComboBox_SelectionChanged" PlaceholderText="Photo Setting" Grid.Row="1"/>
-                        <TextBlock Text="Setting:" Margin="10,10,72,110" Foreground="Gray" FontSize="36"/>
-                        <ComboBox x:Name="FrontVideoFormatComboBox" Width="135" Background="Gray" Height="51" PlaceholderText="Video Setting" Margin="10,123,0,0" SelectionChanged="VideoFormatComboBox_SelectionChanged" Grid.RowSpan="2"/>
-                        <TextBlock Text="Video Format:" Margin="10,100,219,51" Foreground="Gray"/>
-                        <ComboBox x:Name="BackVideoFormatComboBox" Width="135" Background="Gray" Height="51" PlaceholderText="Video Setting" SelectionChanged="VideoFormatComboBox_SelectionChanged" Margin="10,123,0,0" Grid.RowSpan="2"/>
+                        <TextBlock Text="Setting:" Margin="10,4,20,0" Foreground="Gray" FontSize="36" Grid.Row="0"/>
+
+                        <TextBlock x:Name="PhotoText" Text="Photo Format:" Margin="10,10,20,50" Foreground="Gray" Grid.Row="1"/>
+                        <ComboBox x:Name="FormatComboBox" Width="135" Background="Gray" Height="51" Margin="10,40,0,0" SelectionChanged="FormatComboBox_SelectionChanged" PlaceholderText="Photo Setting" Grid.Row="1"/>
+
+                        <TextBlock Text="Video Format:" Margin="10,10,20,50" Foreground="Gray" Grid.Row="2"/>
+                        <ComboBox x:Name="FrontVideoFormatComboBox" Width="135" Background="Gray" Height="51" PlaceholderText="Video Setting" Margin="10,40,0,0" SelectionChanged="VideoFormatComboBox_SelectionChanged" Grid.Row="2"/>
+                        <ComboBox x:Name="BackVideoFormatComboBox" Width="135" Background="Gray" Height="51" PlaceholderText="Video Setting" SelectionChanged="VideoFormatComboBox_SelectionChanged" Margin="10,40,0,0" Grid.Row="2"/>
+
+                        <TextBlock Text="Advanced control:" Margin="10,10,20,50" Foreground="Gray" Grid.Row="3"/>
+                        <Button x:Name="AdvancedButton" Margin="10,40,0,0" Background="Gray" Height="51" VerticalAlignment="Top" Width="135" Content="Advanced control" Grid.Row="3" Click="advancedControlButton_Click"/>
+ 
                     </Grid>
                 </SplitView.Pane>
             </SplitView>
+
         </Canvas>
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0">
             <StackPanel.Resources>
@@ -136,14 +147,22 @@
         <!-- Capture + Record buttons -->
 
         <!--Manual controls-->
-        <Grid Visibility="Collapsed" x:Name="CameraControlsGrid">
+        <Grid Visibility="Visible" x:Name="CameraControlsGrid">
+            <Grid.ColumnDefinitions>
+                <!-- Column 0: Takes 1/3 of the remaining space -->
+                <ColumnDefinition Width="*" />
+                <!-- Column 1: Takes 2/3 of the remaining space -->
+                <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <!-- Row 0: Height sizes to content -->
+                <RowDefinition Height="Auto" />
+                <!-- Row 1: Height takes all remaining vertical space -->
+                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
             <!--Stack panel containing the buttons for each control scenario-->
-            <StackPanel x:Name="ScenarioControlStackPanel" Grid.Row="0" HorizontalAlignment="Left" MinWidth="88">
+            <StackPanel x:Name="ScenarioControlStackPanel" Grid.Column="0" Grid.Row="0" HorizontalAlignment="Right" MinWidth="88">
                 <StackPanel.Resources>
                     <Style TargetType="Button" BasedOn="{StaticResource ButtonStyle}">
                         <Setter Property="Margin" Value="10,7"/>
@@ -161,12 +180,12 @@
                 <Button x:Name="FocusButton" Content="Focus" Click="ManualControlButton_Click"/>
                 <Button x:Name="WbButton" Content="WB" Click="ManualControlButton_Click"/>
                 <Button x:Name="IsoButton" Content="ISO" Click="ManualControlButton_Click"/>
-                <Button x:Name="ShutterButton" Content="Shutter" Click="ManualControlButton_Click"/>
+                <Button x:Name="ShutterButton" Content="Brightness" Click="ManualControlButton_Click"/>
                 <Button x:Name="EvButton" Content="EV" Click="ManualControlButton_Click"/>
             </StackPanel>
 
             <!--Grid that hosts all of the manual controls for the selected camera control-->
-            <Grid x:Name="ManualControlsGrid" Grid.Row="1" HorizontalAlignment="Left"  Background="{StaticResource TranslucentBlackBrush}" Margin="10" Visibility="Collapsed">
+            <Grid x:Name="ManualControlsGrid" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Right"  Background="{StaticResource TranslucentBlackBrush}" Margin="10" Visibility="Collapsed">
 
                 <StackPanel x:Name="FlashStackPanel" HorizontalAlignment="Center" Margin="10" Visibility="{Binding Visibility, ElementName=FlashButton}">
                     <RadioButton x:Name="FlashOnRadioButton" Content="On" Checked="FlashOnRadioButton_Checked"/>

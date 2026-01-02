@@ -23,7 +23,7 @@ namespace CameraManualControls
     {
 
         private void UpdateExposureControlCapabilities()
-        {
+        {/*
             var exposureControl = _previewer.MediaCapture.VideoDeviceController.ExposureControl;
 
             if (exposureControl.Supported)
@@ -49,18 +49,42 @@ namespace CameraManualControls
             {
                 ShutterButton.Visibility = Visibility.Collapsed;
                 ShutterButton.Tag = Visibility.Collapsed;
-            }
+            }*/
+            
+
+            //ShutterAutoCheckBox.IsChecked = exposureControl.Auto;
+
+            // Unhook the event handler, so that changing properties on the slider won't trigger an API call
+            ShutterSlider.ValueChanged -= ShutterSlider_ValueChanged;
+
+            ShutterSlider.Minimum = -100;
+            ShutterSlider.Maximum = 100;
+            ShutterSlider.StepFrequency = 1;
+
+            var value = 0;
+            ShutterTextBlock.Text = value.ToString();
+            ShutterSlider.Value = value;
+            
+            ShutterSlider.ValueChanged += ShutterSlider_ValueChanged;
+
+            ShutterAutoCheckBox.Visibility = Visibility.Collapsed;
+            ShutterButton.Visibility = Visibility.Collapsed;
+            ShutterButton.Tag = Visibility.Collapsed;
         }
 
-        private async void ShutterSlider_ValueChanged(object sender, Windows.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+        private  void ShutterSlider_ValueChanged(object sender, Windows.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
         {
             if (_settingUpUi) return;
 
-            var value = TimeSpan.FromTicks((long)(sender as Slider).Value);
+            // var value = TimeSpan.FromTicks((long)(sender as Slider).Value);
 
-            ShutterTextBlock.Text = value.TotalMilliseconds + " ms";
+            //ShutterTextBlock.Text = value.TotalMilliseconds + " ms";
 
-            await _previewer.MediaCapture.VideoDeviceController.ExposureControl.SetValueAsync(value);
+            // await _previewer.MediaCapture.VideoDeviceController.ExposureControl.SetValueAsync(value);
+
+            var value = (sender as Slider).Value;
+            //ShutterTextBlock.Text = value.TotalMilliseconds + " ms";
+            _previewer.MediaCapture.VideoDeviceController.Brightness.TrySetValue(value);
         }
 
         private async void ShutterCheckBox_CheckedChanged(object sender, RoutedEventArgs e)

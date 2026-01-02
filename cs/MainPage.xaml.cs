@@ -106,6 +106,8 @@ namespace CameraManualControls
         public int noSouceGroup_fage = 0;
         public int _mirroringPreview_flag = 0;
 
+        public int enableAdvancedControl = 0;
+
         DispatcherTimer Timer = new DispatcherTimer();
         #region Constructor, lifecycle and navigation
         public Action<object, SuspendingEventArgs> Suspending { get; }
@@ -121,8 +123,7 @@ namespace CameraManualControls
             // Useful to know when to initialize/clean up the camera
             Application.Current.Suspending += Application_Suspending;
             Application.Current.Resuming += Application_Resuming;
-
-
+             
             // Subscribe to background events
             Application.Current.EnteredBackground += OnEnteredBackground;
             Application.Current.LeavingBackground += OnLeavingBackground;
@@ -237,7 +238,7 @@ namespace CameraManualControls
             await InitializeCameraAsync(_groupSelectionIndex);
             while (noSouceGroup_fage == 1 || _mirroringPreview_flag == 1)
             {
-                if (noSouceGroup_fage == 1) 
+                if (noSouceGroup_fage == 1)
                     await InitializeCameraAsync(_groupSelectionIndex);
                 else if(_mirroringPreview_flag == 1)
                 {
@@ -1297,13 +1298,11 @@ namespace CameraManualControls
                     button.Visibility = _singleControlMode ? Visibility.Collapsed : (Visibility)button.Tag;
                 }
             }
-
             // Show the container control for manual configuration only when in single control mode
             ManualControlsGrid.Visibility = _singleControlMode ? Visibility.Visible : Visibility.Collapsed;
 
             // Show the Back button only when in single control mode
             _systemNavigationManager.AppViewBackButtonVisibility = _singleControlMode ? AppViewBackButtonVisibility.Visible : AppViewBackButtonVisibility.Collapsed;
-
         }
 
         private void ManualControlButton_Click(object sender, RoutedEventArgs e)
@@ -1381,6 +1380,22 @@ namespace CameraManualControls
 
             if (Splitter.IsPaneOpen)
                 Splitter.IsPaneOpen = !Splitter.IsPaneOpen;
+
+            //disable advanced control///
+            enableAdvancedControl = 0;
+            _previewer.MediaCapture.VideoDeviceController.Brightness.TrySetValue(0);
+
+            _previewer.MediaCapture.VideoDeviceController.Focus.TrySetAuto(true);
+            _previewer.MediaCapture.VideoDeviceController.Brightness.TrySetAuto(true);
+
+            FocusButton.Visibility = Visibility.Collapsed;
+            FocusButton.Tag = Visibility.Collapsed;
+            ShutterButton.Visibility = Visibility.Collapsed;
+            ShutterButton.Tag = Visibility.Collapsed;
+
+           // FocusGrid.Visibility = Visibility.Collapsed;
+           // ShutterGrid.Visibility = Visibility.Collapsed;
+            //////
         }
 
         /// <summary>
@@ -1558,6 +1573,43 @@ namespace CameraManualControls
         {
             StorageFolder folder1 = KnownFolders.PicturesLibrary;
             await Windows.System.Launcher.LaunchFolderAsync(folder1);
+        }
+         
+
+        private void advancedControlButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (enableAdvancedControl==0)
+            {
+                enableAdvancedControl = 1;
+                _previewer.MediaCapture.VideoDeviceController.Focus.TrySetAuto(false);
+                _previewer.MediaCapture.VideoDeviceController.Brightness.TrySetAuto(false);
+
+                FocusButton.Visibility = Visibility.Visible;
+                FocusButton.Tag = Visibility.Visible;
+                ShutterButton.Visibility = Visibility.Visible;
+                ShutterButton.Tag = Visibility.Visible;
+
+                Splitter.IsPaneOpen = !Splitter.IsPaneOpen;
+            }
+            else
+            {
+                enableAdvancedControl = 0;
+
+                _previewer.MediaCapture.VideoDeviceController.Brightness.TrySetValue(0);
+
+                _previewer.MediaCapture.VideoDeviceController.Focus.TrySetAuto(true);
+                _previewer.MediaCapture.VideoDeviceController.Brightness.TrySetAuto(true);
+
+                FocusButton.Visibility = Visibility.Collapsed;
+                FocusButton.Tag = Visibility.Collapsed;
+                ShutterButton.Visibility = Visibility.Collapsed;
+                ShutterButton.Tag = Visibility.Collapsed;
+
+                //FocusGrid.Visibility = Visibility.Collapsed;
+                //ShutterGrid.Visibility = Visibility.Collapsed;
+
+                Splitter.IsPaneOpen = !Splitter.IsPaneOpen;
+            }
         }
     }
 

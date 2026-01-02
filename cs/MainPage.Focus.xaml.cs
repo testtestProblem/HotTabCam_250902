@@ -31,7 +31,7 @@ namespace CameraManualControls
     {
 
         private void UpdateFocusControlCapabilities()
-        {
+        {/*
             var focusControl = _previewer.MediaCapture.VideoDeviceController.FocusControl;
 
             if (focusControl.Supported)
@@ -65,6 +65,37 @@ namespace CameraManualControls
             {
                 FocusButton.Visibility = Visibility.Collapsed;
                 FocusButton.Tag = Visibility.Collapsed;
+            }*/
+
+            Debug.WriteLine("UpdateFocusControlCapabilities() ");
+            double a1 = 0;
+            _previewer.MediaCapture.VideoDeviceController.Focus.TryGetValue(out a1);
+            Debug.WriteLine(".Focus.TryGetValue " + a1.ToString()); 
+            {
+                Debug.WriteLine("focusControl.Supported is support");
+                FocusButton.Tag = Visibility.Visible;
+
+                // Unhook the event handler, so that changing properties on the slider won't trigger an API call
+                FocusSlider.ValueChanged -= FocusSlider_ValueChanged;
+
+                // var value = focusControl.Value;
+                FocusSlider.Minimum = 0;
+                FocusSlider.Maximum = 800;
+                FocusSlider.StepFrequency = 1;
+                double a = 0;
+                //_mediaCapture.VideoDeviceController.Focus.TryGetValue(out a);
+                FocusSlider.Value = a;
+
+                FocusSlider.ValueChanged += FocusSlider_ValueChanged;
+
+                //CafFocusRadioButton.Visibility = focusControl.SupportedFocusModes.Contains(FocusMode.Continuous) ? Visibility.Visible : Visibility.Collapsed;
+                CafFocusRadioButton.Visibility = Visibility.Collapsed;
+                TapFocusRadioButton.Visibility = Visibility.Collapsed;
+                ManualFocusRadioButton.Visibility = Visibility.Collapsed;
+                FocusLightCheckBox.Visibility = Visibility.Collapsed;
+
+                FocusButton.Visibility = Visibility.Collapsed;
+                FocusButton.Tag = Visibility.Collapsed;
             }
         }
 
@@ -75,13 +106,17 @@ namespace CameraManualControls
             flashControl.AssistantLightEnabled = (FocusLightCheckBox.IsChecked == true);
         }
 
-        private async void FocusSlider_ValueChanged(object sender, Windows.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+        private void FocusSlider_ValueChanged(object sender, Windows.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
         {
             if (_settingUpUi) return;
 
-            var value = (sender as Slider).Value;
+            //var value = (sender as Slider).Value;
 
-            await _previewer.MediaCapture.VideoDeviceController.FocusControl.SetValueAsync((uint)value);
+            //await _previewer.MediaCapture.VideoDeviceController.FocusControl.SetValueAsync((uint)value);
+
+
+            var value = (sender as Slider).Value;
+            _previewer.MediaCapture.VideoDeviceController.Focus.TrySetValue((double)value);
         }
 
         private async void ManualFocusRadioButton_Checked(object sender, RoutedEventArgs e)
